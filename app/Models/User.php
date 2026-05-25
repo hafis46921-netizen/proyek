@@ -18,9 +18,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'phone',
-        'alamat',
-        'foto',
+        'phone',    
+        'alamat',   
+        'dob',      
+        'gender',   
+        'username', 
     ];
 
     protected function casts(): array

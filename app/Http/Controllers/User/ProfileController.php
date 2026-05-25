@@ -4,6 +4,8 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -19,26 +21,32 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
+        // Validasi data (disesuaikan dengan input dari Flutter)
         $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
-            'alamat' => 'nullable|string|max:255',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email,' . $user->id,
+            'phone'    => 'nullable|string|max:15',
+            'alamat'   => 'nullable|string|max:255',
+            'dob'      => 'nullable|string',
+            'gender'   => 'nullable|string',
+            'username' => 'nullable|string|max:100',
         ]);
 
+        // Simpan ke database
         $user->update($validatedData);
 
         return response()->json([
             'message' => 'Profile berhasil diperbarui',
-            'data' => $user->fresh(),
-        ]);
+            'data'    => $user->fresh(),
+        ], 200);
     }
 
     public function uploadFoto(Request $request)
     {
         $user = auth()->user();
 
-        $request->validate()([
+        // PERBAIKAN Kurung
+        $request->validate([
             'foto' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
@@ -54,7 +62,8 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => 'Foto profil berhasil diunggah',
-            'data' => $user->fresh(),
+            'data'    => $user->fresh(),
+            'url'     => asset('storage/' . $path) // Tambahan URL untuk ditampilkan di Flutter
         ]);
     }
 
@@ -80,5 +89,5 @@ class ProfileController extends Controller
         return response()->json([
             'message' => 'Password berhasil diubah'
         ]);
-    }   
+    }
 }
